@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="生米一号_起飞 - 支持本地图片存储的网站，具有蓝色主题和双面板设计" />
+    <meta name="keywords" content="图片存储,图片发布,生米一号,本地存储,IndexedDB" />
+    <meta name="author" content="生米一号" />
+    <meta name="robots" content="index, follow" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="生米一号_起飞" />
+    <meta property="og:description" content="支持本地图片存储的网站，具有蓝色主题和双面板设计" />
+    <meta property="og:url" content="https://your-username.github.io/shengmi-gallery/" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="生米一号_起飞" />
+    <meta property="twitter:description" content="支持本地图片存储的网站，具有蓝色主题和双面板设计" />
+    
+    <title>生米一号_起飞</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>米</text></svg>" />
+
+    <style>
+        :root {
+            --blue-900: #0b3b74;
+            --blue-800: #114a8b;
+            --blue-700: #1557a6;
+            --blue-600: #1e6ad1;
+            --blue-500: #2a7be7;
+            --blue-400: #5aa0ff;
+            --blue-300: #8fc0ff;
+            --blue-200: #c7e0ff;
+            --bg: #071e3a;
+            --card: #0c2b52;
+            --muted: #9ec3ff;
+            --text: #eaf2ff;
+            --danger: #ff5f6d;
+            --shadow: 0 10px 30px rgba(0,0,0,.25);
+        }
+
+        /* Base */
+        html, body {
+            height: 100%;
+            margin: 0;
+            color: var(--text);
+            background: linear-gradient(180deg, var(--bg), #0b2e59 60%, #0e3b6f 100%);
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+        }
+
+        /* Header */
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px;
+            margin: 20px 0 12px;
+            background: radial-gradient(1200px 400px at 10% -40%, rgba(90, 160, 255, .25), transparent 60%),
+                        linear-gradient(180deg, rgba(17,74,139,.65), rgba(10,45,88,.65));
+            border: 1px solid rgba(138, 180, 248, 0.22);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(from 210deg at 50% 50%, var(--blue-400), var(--blue-700), var(--blue-500));
+            border-radius: 12px;
+            box-shadow: inset 0 0 30px rgba(255,255,255,.08);
+        }
+
+        .brand-logo > span {
+            font-weight: 800;
+            color: #e6f1ff;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        /* Nav */
+        .nav {
+            display: flex;
+            gap: 8px;
+            background: rgba(8, 29, 63, .55);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(138, 180, 248, 0.22);
+        }
+
+        .nav button {
+            color: var(--muted);
+            background: transparent;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .nav button:hover {
+            color: #fff;
+            background: rgba(42, 123, 231, .15);
+        }
+
+        .nav button.active {
+            color: #fff;
+            background: linear-gradient(180deg, rgba(42, 123, 231, .35), rgba(21, 87, 166, .35));
+            box-shadow: inset 0 0 0 1px rgba(90, 160, 255, .35);
+        }
+
+        /* Panel */
+        .panel {
+            margin-top: 14px;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(12, 43, 82, .8), rgba(10, 36, 68, .8));
+            border: 1px solid rgba(138, 180, 248, 0.2);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .uploader {
+            display: grid;
+            gap: 14px;
+        }
+
+        .dropzone {
+            display: grid;
+            place-items: center;
+            min-height: 140px;
+            border: 2px dashed rgba(138, 180, 248, 0.5);
+            border-radius: 14px;
+            color: var(--muted);
+            background: rgba(17, 74, 139, .15);
+            transition: background-color .2s ease, border-color .2s ease, transform .1s ease;
+        }
+
+        .dropzone.dragover {
+            background: rgba(42, 123, 231, .18);
+            border-color: var(--blue-400);
+            transform: scale(0.998);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .left-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(138, 180, 248, 0.25);
+            color: #fff;
+            background: linear-gradient(180deg, var(--blue-600), var(--blue-700));
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: .3px;
+            transition: transform .06s ease, filter .2s ease;
+        }
+
+        .btn:hover { filter: brightness(1.05); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn.secondary {
+            background: linear-gradient(180deg, rgba(42, 123, 231, .15), rgba(21, 87, 166, .15));
+            color: var(--muted);
+        }
+
+        .btn.danger {
+            background: linear-gradient(180deg, #ff7b86, #ff5f6d);
+            border-color: rgba(255, 140, 150, .45);
+        }
+
+        input[type="file"] { display: none; }
+
+        .hint {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* Gallery */
+        .gallery {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(14, 49, 93, .8), rgba(9, 33, 65, .85));
+            border: 1px solid rgba(138, 180, 248, 0.18);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            background: #0a2d58;
+        }
+
+        .card .card-bar {
+            position: absolute;
+            inset: auto 0 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,.55));
+        }
+
+        .meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .tiny-btn {
+            appearance: none;
+            border: none;
+            background: rgba(255,255,255,.14);
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .tiny-btn:hover { background: rgba(255,255,255,.22); }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 22px 0 4px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 28px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (min-width: 700px) {
+            .brand-title { font-size: 22px; }
+            .card img { height: 180px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="site-header">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true"><span>米</span></div>
+                <div class="brand-title">生米一号_起飞</div>
+            </div>
+            <nav class="nav" role="tablist" aria-label="视图切换">
+                <button class="active" data-tab="tab-929hz" role="tab" aria-selected="true">9.29Hz</button>
+                <button data-tab="tab-shenshen" role="tab" aria-selected="false">深深的</button>
+            </nav>
+        </header>
+
+        <!-- 9.29Hz 面板 -->
+        <section id="tab-929hz" class="panel" role="tabpanel">
+            <div class="uploader" data-scope="929hz">
+                <div class="dropzone" data-dropzone>
+                    <div>
+                        <div>拖拽图片到此处，或使用下方按钮上传</div>
+                        <div class="hint">支持 JPG/PNG/GIF/WebP，最多 10MB/张</div>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <div class="left-actions">
+                        <label class="btn">
+                            选择图片
+                            <input type="file" accept="image/*" multiple />
+                        </label>
+                        <button class="btn secondary" data-export>导出本页数据</button>
+                    </div>
+                    <button class="btn danger" data-clear>清空本页图片</button>
+                </div>
+                <div class="gallery" data-gallery></div>
+                <div class="empty" data-empty style="display:none">还没有图片，快来发布一张吧！</div>
+            </div>
+        </section>
+
+        <!-- 深深的 面板 -->
+        <section id="tab-shenshen" class="panel" role="tabpanel" hidden>
+            <div class="uploader" data-scope="shenshen">
+                <div class="dropzone" data-dropzone>
+                    <div>
+                        <div>拖拽图片到此处，或使用下方按钮上传</div>
+                        <div class="hint">支持 JPG/PNG/GIF/WebP，最多 10MB/张</div>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <div class="left-actions">
+                        <label class="btn">
+                            选择图片
+                            <input type="file" accept="image/*" multiple />
+                        </label>
+                        <button class="btn secondary" data-export>导出本页数据</button>
+                    </div>
+                    <button class="btn danger" data-clear>清空本页图片</button>
+                </div>
+                <div class="gallery" data-gallery></div>
+                <div class="empty" data-empty style="display:none">还没有图片，快来发布一张吧！</div>
+            </div>
+        </section>
+
+        <div class="footer">
+            © 生米一号_起飞 — 本地存储，不会上传到服务器<br>
+            <small style="opacity: 0.7;">支持现代浏览器 | 使用 IndexedDB 存储 | 数据仅保存在本地</small>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const TABS = {
+                "tab-929hz": {
+                    key: "gallery_929hz",
+                    title: "9.29Hz"
+                },
+                "tab-shenshen": {
+                    key: "gallery_shenshen",
+                    title: "深深的"
+                }
+            };
+
+            const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+            // ---------- IndexedDB wrapper ----------
+            const IDB_DB_NAME = 'shengmi_gallery_db';
+            const IDB_STORE = 'images';
+            let idb;
+
+            function openDB() {
+                return new Promise((resolve, reject) => {
+                    const req = indexedDB.open(IDB_DB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            const store = db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                            store.createIndex('scope', 'scope', { unique: false });
+                            store.createIndex('createdAt', 'createdAt', { unique: false });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function getDB() {
+                if (idb) return idb;
+                idb = await openDB();
+                return idb;
+            }
+
+            async function idbGetAll(scopeKey) {
+                const db = await getDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const store = tx.objectStore(IDB_STORE);
+                    const idx = store.index('scope');
+                    const req = idx.getAll(IDBKeyRange.only(scopeKey));
+                    req.onsuccess = () => {
+                        const items = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+                        resolve(items);
+                    };
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function idbAddMany(scopeKey, files) {
+                const db = await getDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const store = tx.objectStore(IDB_STORE);
+                for (const it of files) {
+                    store.put(it);
+                }
+                return new Promise((resolve, reject) => {
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+
+            async function idbDelete(id) {
+                const db = await getDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).delete(id);
+                return new Promise((resolve, reject) => {
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+
+            async function idbClearScope(scopeKey) {
+                const db = await getDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const store = tx.objectStore(IDB_STORE);
+                const idx = store.index('scope');
+                const req = idx.openCursor(IDBKeyRange.only(scopeKey));
+                return new Promise((resolve, reject) => {
+                    req.onsuccess = (e) => {
+                        const cursor = e.target.result;
+                        if (cursor) {
+                            store.delete(cursor.primaryKey);
+                            cursor.continue();
+                        } else {
+                            resolve(true);
+                        }
+                    };
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function migrateFromLocalStorage() {
+                // Only run once
+                try {
+                    if (localStorage.getItem('migrated_to_idb')) return;
+                } catch (e) {}
+
+                const lsKeys = [TABS['tab-929hz'].key, TABS['tab-shenshen'].key];
+                const toInsert = [];
+                for (const key of lsKeys) {
+                    let arr = [];
+                    try {
+                        const raw = localStorage.getItem(key);
+                        if (raw) arr = JSON.parse(raw) || [];
+                    } catch (e) { arr = []; }
+                    if (Array.isArray(arr) && arr.length) {
+                        for (const it of arr) {
+                            toInsert.push({
+                                id: it.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+                                scope: key,
+                                name: it.name || '图片',
+                                sizeText: it.sizeText || '',
+                                dataUrl: it.dataUrl,
+                                createdAt: it.createdAt || Date.now()
+                            });
+                        }
+                    }
+                }
+
+                if (toInsert.length) {
+                    await idbAddMany(null, toInsert);
+                }
+
+                try {
+                    localStorage.setItem('migrated_to_idb', '1');
+                } catch (e) {}
+            }
+
+            const nav = document.querySelector('.nav');
+            const tabButtons = Array.from(nav.querySelectorAll('button'));
+            const panels = {
+                "tab-929hz": document.getElementById('tab-929hz'),
+                "tab-shenshen": document.getElementById('tab-shenshen')
+            };
+
+            function persistActiveTab(id) {
+                try { localStorage.setItem('active_tab', id); } catch (e) {}
+            }
+
+            function restoreActiveTab() {
+                const saved = localStorage.getItem('active_tab');
+                if (saved && panels[saved]) {
+                    switchTab(saved);
+                }
+            }
+
+            function switchTab(id) {
+                tabButtons.forEach(b => {
+                    const isActive = b.dataset.tab === id;
+                    b.classList.toggle('active', isActive);
+                    b.setAttribute('aria-selected', String(isActive));
+                });
+                Object.entries(panels).forEach(([pid, el]) => {
+                    el.hidden = pid !== id;
+                });
+                persistActiveTab(id);
+            }
+
+            nav.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-tab]');
+                if (!btn) return;
+                switchTab(btn.dataset.tab);
+            });
+
+            /**
+             * Simple gallery state per scope
+             */
+            // Deprecated localStorage helpers removed after migration
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+                return (bytes/1024/1024).toFixed(1) + ' MB';
+            }
+
+            function createCard(item, scopeKey, onChange) {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.src = item.dataUrl;
+                img.alt = item.name || 'image';
+
+                const bar = document.createElement('div');
+                bar.className = 'card-bar';
+
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.textContent = (item.name || '图片') + ' · ' + (item.sizeText || '');
+
+                const actions = document.createElement('div');
+                const del = document.createElement('button');
+                del.className = 'tiny-btn';
+                del.textContent = '删除';
+                del.title = '删除此图片';
+                del.addEventListener('click', async () => {
+                    await idbDelete(item.id);
+                    const list = await idbGetAll(scopeKey);
+                    onChange(list);
+                });
+
+                actions.appendChild(del);
+                bar.appendChild(meta);
+                bar.appendChild(actions);
+
+                card.appendChild(img);
+                card.appendChild(bar);
+                return card;
+            }
+
+            async function fileToDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function setupUploader(root) {
+                const scope = root.getAttribute('data-scope');
+                const scopeKey = scope === '929hz' ? TABS['tab-929hz'].key : TABS['tab-shenshen'].key;
+                const dropzone = root.querySelector('[data-dropzone]');
+                const input = root.querySelector('input[type="file"]');
+                const gallery = root.querySelector('[data-gallery]');
+                const empty = root.querySelector('[data-empty]');
+                const btnClear = root.querySelector('[data-clear]');
+                const btnExport = root.querySelector('[data-export]');
+
+                function render(items) {
+                    gallery.innerHTML = '';
+                    if (!items.length) {
+                        empty.style.display = '';
+                        return;
+                    }
+                    empty.style.display = 'none';
+                    const frag = document.createDocumentFragment();
+                    items.forEach(it => frag.appendChild(createCard(it, scopeKey, render)));
+                    gallery.appendChild(frag);
+                }
+
+                function importState() {
+                    idbGetAll(scopeKey).then(render);
+                }
+
+                async function handleFiles(fileList) {
+                    const files = Array.from(fileList || []);
+                    if (!files.length) return;
+                    const now = Date.now();
+                    const toInsert = [];
+
+                    for (const f of files) {
+                        if (!f.type.startsWith('image/')) continue;
+                        if (f.size > MAX_FILE_SIZE) {
+                            alert(`文件过大：${f.name}（${formatBytes(f.size)}），上限 10MB`);
+                            continue;
+                        }
+                        const dataUrl = await fileToDataUrl(f);
+                        toInsert.push({
+                            id: now.toString(36) + Math.random().toString(36).slice(2, 8),
+                            scope: scopeKey,
+                            name: f.name,
+                            sizeText: formatBytes(f.size),
+                            dataUrl,
+                            createdAt: Date.now()
+                        });
+                    }
+
+                    try {
+                        await idbAddMany(scopeKey, toInsert);
+                        const list = await idbGetAll(scopeKey);
+                        render(list);
+                    } catch (e) {
+                        alert('保存失败（IndexedDB）。可尝试减少图片体积或数量。');
+                    }
+                }
+
+                // Drag & drop
+                dropzone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('dragover');
+                });
+                dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+                dropzone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover');
+                    handleFiles(e.dataTransfer.files);
+                });
+
+                // Input
+                input.addEventListener('change', (e) => handleFiles(e.target.files));
+
+                // Clear
+                btnClear.addEventListener('click', async () => {
+                    if (confirm('确定要清空本页所有图片吗？此操作不可撤销。')) {
+                        await idbClearScope(scopeKey);
+                        render([]);
+                    }
+                });
+
+                // Export
+                btnExport.addEventListener('click', async () => {
+                    const data = await idbGetAll(scopeKey);
+                    const mapped = data.map(({ id, name, sizeText, dataUrl, createdAt }) => ({ id, name, sizeText, dataUrl, createdAt }));
+                    const blob = new Blob([JSON.stringify(mapped, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${scope}-gallery.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                });
+
+                // Init
+                importState();
+            }
+
+            // Init: open DB, migrate, then render
+            (async () => {
+                try { await getDB(); } catch (e) { alert('无法打开 IndexedDB，部分功能不可用。'); }
+                await migrateFromLocalStorage();
+                document.querySelectorAll('.uploader').forEach(setupUploader);
+                restoreActiveTab();
+            })();
+        })();
+    </script>
+</body>
+</html>
+
+
